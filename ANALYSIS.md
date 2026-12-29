@@ -192,3 +192,80 @@ Need to:
 - **State Management:** [apps/client/src/context/RoomContext.tsx](apps/client/src/context/RoomContext.tsx)
 - **Server Events:** [apps/server/src/rooms/roomHandlers.ts](apps/server/src/rooms/roomHandlers.ts)
 - **Server State:** [apps/server/src/rooms/roomManager.ts](apps/server/src/rooms/roomManager.ts)
+
+---
+
+## Investigasi iPhone: Train Mode Menampilkan Paper Stack Mirror
+
+### Gejala
+
+Di iPhone, ketika tombol **Train Mode** pada paper stack ditekan, panel training tidak terlihat. Paper stack justru tampak seperti mirror atau sisi belakangnya ter-render terbalik.
+
+### Penyebab
+
+Versi mobile sebelumnya menggunakan nested 3D flip:
+
+1. Container utama memakai `perspective` dan `transform-style: preserve-3d`.
+2. Container tersebut diputar dengan `rotateY(180deg)` ketika `isTrainingMobile` bernilai `true`.
+3. Sisi training juga diputar dengan `rotateY(180deg)` agar menghadap ke depan.
+4. Sisi paper diberi `backface-visibility: hidden`.
+5. Paper stack memiliki `clip-path` dan pseudo-element `::before`/`::after`.
+
+Kombinasi tersebut dirender tidak konsisten oleh Safari iOS. Layer paper depan masih muncul sebagai mirror, sedangkan layer training berada di belakang dan disembunyikan oleh compositing 3D. State React dan `TrainingPanel` sebenarnya tetap berjalan.
+
+### Solusi
+
+Pada mobile, nested 3D flip diganti dengan pergantian dua face berbasis opacity:
+
+- Paper depan: `opacity-100` saat idle, `opacity-0` saat training aktif.
+- Training panel: `opacity-0` saat idle, `opacity-100` saat training aktif.
+- Face yang tidak aktif diberi `pointer-events-none`.
+- Container mengubah `minHeight` dari `300px` menjadi `600px` saat training dibuka.
+- `perspective`, `preserve-3d`, `rotateY`, dan `backface-visibility` tidak lagi dipakai pada mobile.
+
+Implementasi berada di [apps/client/src/pages/Landing/Landing.tsx](apps/client/src/pages/Landing/Landing.tsx#L239).
+
+### Flow Setelah Perbaikan
+
+```text
+isTrainingMobile = false
+    |
+    | User klik Train Mode
+    v
+setIsTrainingMobile(true)
+    |
+    +--> Paper depan: opacity-0 + pointer-events-none
+    |
+    +--> TrainingPanel: opacity-100 + pointer-events-auto
+    |
+    +--> Container: min-height 600px
+```
+
+Ketika tombol kembali ditekan, `onBack` menjalankan `setIsTrainingMobile(false)` dan face paper ditampilkan kembali.
+
+### Cara Reproduksi Sebelum Perbaikan
+
+1. Buka aplikasi menggunakan Safari di iPhone.
+2. Pastikan viewport berada pada ukuran mobile sehingga blok `md:hidden` digunakan.
+3. Buka Landing page.
+4. Scroll ke bagian **What is this?**.
+5. Tekan **Train Mode**.
+6. Amati bahwa paper stack dapat terlihat mirror dan training panel tidak terlihat.
+
+### Cara Verifikasi Setelah Perbaikan
+
+1. Jalankan client dengan `npm run dev --workspace apps/client`.
+2. Buka URL dev server dari iPhone pada jaringan yang sama, atau deploy hasil build ke environment test.
+3. Buka Landing page di Safari iPhone.
+4. Tekan **Train Mode**.
+5. Pastikan paper depan menghilang dan kartu/controls dari `TrainingPanel` tampil normal.
+6. Tekan tombol kembali dari training panel.
+7. Pastikan paper depan kembali tampil dan dapat ditekan lagi.
+8. Uji juga pada desktop untuk memastikan panel desktop tetap menggunakan flip yang lama.
+
+### Validasi Teknis
+
+- `npm run build --workspace apps/client`: berhasil.
+- `npm run lint --workspace apps/client`: tidak ada error; terdapat dua warning hook lama pada file lain.
+- `git diff --check`: berhasil.
+- Build masih melaporkan warning existing tentang posisi `<head>` di `apps/client/index.html`; warning tersebut tidak berkaitan dengan paper stack.

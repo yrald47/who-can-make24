@@ -237,38 +237,10 @@ export function Landing() {
                                     </div>
 
                                     {/* Mobile: What is this / Training flip */}
-                                    <div
-                                        className="md:hidden"
-                                        style={{ perspective: "1000px" }}
-                                    >
-                                        <div
-                                            className="relative transition-all duration-500"
-                                            style={{
-                                                transformStyle: "preserve-3d",
-                                                WebkitTransformStyle:
-                                                    "preserve-3d",
-                                                transform: isTrainingMobile
-                                                    ? "rotateY(180deg)"
-                                                    : "rotateY(0deg)",
-                                                WebkitTransform:
-                                                    isTrainingMobile
-                                                        ? "rotateY(180deg)"
-                                                        : "rotateY(0deg)",
-                                                minHeight: isTrainingMobile
-                                                    ? "600px"
-                                                    : "300px",
-                                            }}
-                                        >
-                                            {/* FRONT */}
-                                            <div
-                                                className={`paper-stack ${isTrainingMobile ? "is-flipping pointer-events-none" : "pointer-events-auto"}`}
-                                                style={{
-                                                    backfaceVisibility:
-                                                        "hidden",
-                                                    WebkitBackfaceVisibility:
-                                                        "hidden",
-                                                }}
-                                            >
+                                    {/* Mobile: What is this / Training flip */}
+                                    <div className="md:hidden">
+                                        {!isTrainingMobile ? (
+                                            <div className="paper-stack">
                                                 <div className="paper-front p-4">
                                                     <p className="section-label mb-2">
                                                         What is this? 🧠
@@ -313,21 +285,8 @@ export function Landing() {
                                                     </button>
                                                 </div>
                                             </div>
-
-                                            {/* BACK */}
-                                            <div
-                                                className={`absolute inset-0 bg-game-surface2 rounded-[4px] border border-game-border pb-16 ${isTrainingMobile ? "pointer-events-auto" : "pointer-events-none"}`}
-                                                style={{
-                                                    backfaceVisibility:
-                                                        "hidden",
-                                                    WebkitBackfaceVisibility:
-                                                        "hidden",
-                                                    transform:
-                                                        "rotateY(180deg)",
-                                                    WebkitTransform:
-                                                        "rotateY(180deg)",
-                                                }}
-                                            >
+                                        ) : (
+                                            <div className="bg-game-surface2 rounded-[4px] border border-game-border">
                                                 <TrainingPanel
                                                     onBack={() =>
                                                         setIsTrainingMobile(
@@ -336,7 +295,7 @@ export function Landing() {
                                                     }
                                                 />
                                             </div>
-                                        </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
