@@ -18,9 +18,32 @@ export function Landing() {
     const { connected } = useSocket();
 
     const [name, setName] = useState(savedIdentity?.name ?? "");
-    const [avatar, setAvatar] = useState(
-        savedIdentity?.avatar ?? VALID_AVATARS[0],
+    const [row, setRow] = useState<string[]>(() => {
+        // shortcut: acakan tidak seragam, cukup untuk kosmetik
+        const picks: string[] = [...VALID_AVATARS]
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 4);
+        const saved = savedIdentity?.avatar;
+        // localStorage bisa berisi nilai lama/tidak valid
+        if (
+            saved &&
+            (VALID_AVATARS as readonly string[]).includes(saved) &&
+            !picks.includes(saved)
+        )
+            picks[3] = saved;
+        return picks;
+    });
+    const [avatar, setAvatar] = useState(() =>
+        savedIdentity?.avatar && row.includes(savedIdentity.avatar)
+            ? savedIdentity.avatar
+            : row[0]!,
     );
+    const [showAll, setShowAll] = useState(false);
+    const [pendingAvatar, setPendingAvatar] = useState<string | null>(null);
+
+    // const [avatar, setAvatar] = useState(
+    //     savedIdentity?.avatar ?? VALID_AVATARS[0],
+    // );
     const [showCreate, setShowCreate] = useState(false);
     const [newRoomName, setNewRoomName] = useState("");
     const [newRoomMode, setNewRoomMode] = useState<Room["mode"]>("casual");
@@ -85,8 +108,47 @@ export function Landing() {
         setNewRoomWild(false);
     }
 
+    function confirmAvatar() {
+        if (pendingAvatar) {
+            setAvatar(pendingAvatar);
+            if (!row.includes(pendingAvatar))
+                setRow([...row.slice(0, 3), pendingAvatar]);
+        }
+        setPendingAvatar(null);
+        setShowAll(false);
+    }
+
+    const renderAvatar = (
+        a: string,
+        selected: string,
+        onPick: (a: string) => void,
+    ) => (
+        <button
+            key={a}
+            type="button"
+            aria-pressed={selected === a}
+            onClick={() => onPick(a)}
+            className={`
+                aspect-square rounded-[3px] text-xl flex items-center justify-center
+                border transition-all
+                ${
+                    selected === a
+                        ? "bg-game-cyan/10 border-game-cyan shadow-[0_0_8px_rgba(56,189,248,0.15)]"
+                        : "bg-black/40 border-game-border hover:border-game-cyan/40"
+                }
+            `}
+        >
+            <img
+                src={avatarSrc(a)}
+                alt={a}
+                className="w-15 h-15 object-contain"
+            />
+        </button>
+    );
+
     return (
-        <div className="h-screen h-[100dvh] flex flex-col overflow-hidden">
+        // <div className="h-screen h-[100dvh] flex flex-col overflow-hidden">
+        <div className="min-h-dvh flex flex-col md:h-dvh md:overflow-hidden">
             {/* ── HEADER ── */}
             <header className="sticky top-0 z-10 bg-game-bg/80 backdrop-blur-game-sm border-b border-game-border/40 px-6 pt-5 pb-3 shrink-0 flex items-start justify-between">
                 <div>
@@ -106,10 +168,11 @@ export function Landing() {
                     </span>
                 </div>
             </header>
-
             {/* ── MAIN ── */}
-            <div className="flex-1 min-h-0 flex flex-col p-4 md:p-6">
-                <div className="w-full max-w-6xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
+            {/* <div className="flex-1 min-h-0 flex flex-col p-4 md:p-6"> */}
+            <div className="flex-1 md:min-h-0 flex flex-col p-4 md:p-6">
+                {/* <div className="w-full max-w-6xl mx-auto flex-1 min-h-0 flex flex-col gap-2"> */}
+                <div className="w-full max-w-6xl mx-auto flex-1 md:min-h-0 flex flex-col gap-2">
                     {/* Support links */}
                     <div className="flex justify-center gap-3 shrink-0">
                         <span className="text-game-muted text-xs">
@@ -135,7 +198,8 @@ export function Landing() {
                     </div>
 
                     {/* ── TWO COLUMN ── */}
-                    <div className="w-full flex-1 min-h-0 flex flex-col md:flex-row gap-4 overflow-y-auto pb-9">
+                    {/* <div className="w-full flex-1 min-h-0 flex flex-col md:flex-row gap-4 overflow-y-auto pb-9"> */}
+                    <div className="w-full md:flex-1 md:min-h-0 flex flex-col md:flex-row gap-4 md:overflow-y-auto pb-9">
                         {/* ── LEFT — Identity ── */}
                         {/* <div className="card-moco card-moco-cyan corner-accent-moco corner-accent-moco-cyan relative w-full md:w-96 shrink-0 flex flex-col min-h-0 max-h-[calc(100svh-140px)] overflow-y-auto md:max-h-none md:overflow-visible"> */}
                         <div className="card-moco card-moco-cyan corner-accent-moco corner-accent-moco-cyan relative w-full md:w-96 shrink-0 flex flex-col">
@@ -152,27 +216,26 @@ export function Landing() {
                                             Pick an Avatar
                                         </p>
                                         <div className="grid grid-cols-4 gap-2">
-                                            {VALID_AVATARS.map((a) => (
-                                                <button
-                                                    key={a}
-                                                    onClick={() => setAvatar(a)}
-                                                    className={`
-                                                        aspect-square rounded-[3px] text-xl flex items-center justify-center
-                                                        border transition-all
-                                                        ${
-                                                            avatar === a
-                                                                ? "bg-game-cyan/10 border-game-cyan shadow-[0_0_8px_rgba(56,189,248,0.15)]"
-                                                                : "bg-black/40 border-game-border hover:border-game-cyan/40"
-                                                        }
-                                                    `}
-                                                >
-                                                    <img
-                                                        src={avatarSrc(a)}
-                                                        alt={a}
-                                                        className="w-15 h-15 object-contain"
-                                                    />
-                                                </button>
-                                            ))}
+                                            {row.map((a) =>
+                                                renderAvatar(
+                                                    a,
+                                                    avatar,
+                                                    setAvatar,
+                                                ),
+                                            )}
+                                        </div>
+                                        <div className="flex items-center justify-between gap-2 mt-2">
+                                            <span className="text-game-muted text-xs">
+                                                Wanna choose another unique
+                                                avatar?
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowAll(true)}
+                                                className="btn-moco btn-moco-ghost text-[0.6rem] py-1 px-3"
+                                            >
+                                                <span>Show all</span>
+                                            </button>
                                         </div>
                                     </div>
 
@@ -514,7 +577,6 @@ export function Landing() {
                     </div>
                 </div>
             </div>
-
             {/* ── CREATE ROOM MODAL ── */}
             {showCreate && (
                 <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -562,8 +624,8 @@ export function Landing() {
                                                         ? "border-game-border/30 text-game-muted/30 cursor-not-allowed opacity-40"
                                                         : newRoomMode ===
                                                             m.value
-                                                          ? "bg-game-cyan/10 border-game-cyan/55 text-game-cyan shadow-[0_0_10px_rgba(56,189,248,0.12)]"
-                                                          : "bg-black/50 border-game-border text-game-muted hover:border-game-border/60 hover:text-game-text"
+                                                        ? "bg-game-cyan/10 border-game-cyan/55 text-game-cyan shadow-[0_0_10px_rgba(56,189,248,0.12)]"
+                                                        : "bg-black/50 border-game-border text-game-muted hover:border-game-border/60 hover:text-game-text"
                                                 }
                                             `}
                                         >
@@ -619,14 +681,47 @@ export function Landing() {
                     </div>
                 </div>
             )}
-
+            {/* SHOW ALL AVATARS MODAL */}
+            {showAll && (
+                <dialog
+                    ref={(el) => el?.showModal()}
+                    onClose={() => {
+                        setPendingAvatar(null);
+                        setShowAll(false);
+                    }}
+                    aria-label="All avatars"
+                    className="m-auto w-[calc(100%-2rem)] max-w-sm p-4 rounded-[4px] bg-game-bg border border-game-border backdrop:bg-black/70"
+                >
+                    <div className="grid grid-cols-4 gap-2">
+                        {VALID_AVATARS.map((a) =>
+                            renderAvatar(
+                                a,
+                                pendingAvatar ?? avatar,
+                                setPendingAvatar,
+                            ),
+                        )}
+                    </div>
+                    {/* HP tidak punya tombol Escape */}
+                    <form method="dialog" className="mt-3 flex gap-2">
+                        <button className="btn-moco btn-moco-ghost flex-1">
+                            <span>Cancel</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={confirmAvatar}
+                            className="btn-moco btn-moco-amber flex-1"
+                        >
+                            <span>OK</span>
+                        </button>
+                    </form>
+                </dialog>
+            )}
             {/* PVP decline toast */}
             {pvpMsg && (
                 <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-[3px] border border-game-coral/40 bg-game-bg/95 backdrop-blur-game shadow-2xl text-game-coral text-sm font-heading tracking-wider text-center whitespace-nowrap">
                     ✗ {pvpMsg}
                 </div>
             )}
-
             <Footer className="hidden md:block" />
         </div>
     );

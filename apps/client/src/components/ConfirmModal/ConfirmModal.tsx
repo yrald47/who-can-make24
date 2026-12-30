@@ -1,3 +1,5 @@
+import { type ReactNode } from "react";
+
 interface ConfirmModalProps {
     message: string;
     subMessage?: string;
@@ -6,6 +8,7 @@ interface ConfirmModalProps {
     confirmVariant?: "danger" | "amber" | "ghost";
     onConfirm: () => void;
     onCancel: () => void;
+    children?: ReactNode;
 }
 
 export function ConfirmModal({
@@ -16,6 +19,7 @@ export function ConfirmModal({
     confirmVariant = "danger",
     onConfirm,
     onCancel,
+    children,
 }: ConfirmModalProps) {
     const confirmClass =
         confirmVariant === "danger"
@@ -41,6 +45,7 @@ export function ConfirmModal({
                             </p>
                         )}
                     </div>
+                    {children}
                     <div className="flex gap-2">
                         <button
                             onClick={onCancel}

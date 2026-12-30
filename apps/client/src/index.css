@@ -1,26 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap");
-@import url("https://fonts.cdnfonts.com/css/good-timing");
-@import url("https://db.onlinewebfonts.com/c/f34cb9fa2f0ec395f6393ff6e1924554?family=Cubao+Free+2+SemCond");
 @import "tailwindcss";
-
-/* @font-face {
-    font-family: "Cubao Free 2 SemCond";
-    src: url("https://db.onlinewebfonts.com/t/f34cb9fa2f0ec395f6393ff6e1924554.eot");
-    src:
-        url("https://db.onlinewebfonts.com/t/f34cb9fa2f0ec395f6393ff6e1924554.eot?#iefix")
-            format("embedded-opentype"),
-        url("https://db.onlinewebfonts.com/t/f34cb9fa2f0ec395f6393ff6e1924554.woff")
-            format("woff"),
-        url("https://db.onlinewebfonts.com/t/f34cb9fa2f0ec395f6393ff6e1924554.woff2")
-            format("woff2"),
-        url("https://db.onlinewebfonts.com/t/f34cb9fa2f0ec395f6393ff6e1924554.ttf")
-            format("truetype"),
-        url("https://db.onlinewebfonts.com/t/f34cb9fa2f0ec395f6393ff6e1924554.svg#Cubao Free 2 SemCond")
-            format("svg");
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-} */
 
 @font-face {
     font-family: "Lost Tumbler";
@@ -43,9 +21,7 @@
     --color-game-cyan: #38bdf8;
     --color-game-coral: #f87171;
     --color-game-amber: #fbbf24;
-    --font-heading:
-        "Lost Tumbler", "Good Timing", "Oswald",
-        sans-serif;
+    --font-heading: "Lost Tumbler", "Oswald", sans-serif;
     --font-body: "Inter", sans-serif;
     --color-game-violet: #a855f7;
     --color-game-green: #3fb950;
