@@ -66,7 +66,13 @@ export const pointRateLimiter = createRateLimiter({
     windowMs: 2000,
 });
 
+export const authRateLimiter = createRateLimiter({
+    maxEvents: 5,
+    windowMs: 60000,
+})
+
 export function clearAllRateLimits(socketId: string): void {
+    authRateLimiter.clear(socketId);
     bellRateLimiter.clear(socketId);
     chatRateLimiter.clear(socketId);
     proofRateLimiter.clear(socketId);

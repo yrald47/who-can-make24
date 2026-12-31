@@ -1,0 +1,23 @@
+import { socket } from "./socket";
+
+const KEY = "wcm24_google_token";
+export type AuthResult = { ok: true; name: string } | { ok: false };
+
+export const savedToken = () => sessionStorage.getItem(KEY);
+
+export function authenticate(
+    token: string,
+    onResult?: (r: AuthResult) => void,
+) {
+    socket.emit("auth:google", { token }, (res: AuthResult) => {
+        if (res.ok) sessionStorage.setItem(KEY, token);
+        else sessionStorage.removeItem(KEY);
+        onResult?.(res);
+    });
+}
+
+// server lupa identitas tiap koneksi baru
+socket.io.on("reconnect", () => {
+    const token = savedToken();
+    if (token) authenticate(token);
+});

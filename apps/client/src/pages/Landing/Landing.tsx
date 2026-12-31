@@ -6,6 +6,7 @@ import { useSocket } from "../../hooks/useSocket";
 import { Footer } from "../../components/Footer/Footer";
 import { RoomCard } from "../../components/RoomCard/RoomCard";
 import { TrainingPanel } from "./TrainingPanel";
+import GoogleSignIn from "../../components/GoogleSignIn";
 
 const MODES: { value: Room["mode"]; label: string; disabled?: boolean }[] = [
     { value: "casual", label: "Casual" },
@@ -257,13 +258,18 @@ export function Landing() {
                                     </div>
 
                                     {/* Google */}
-                                    <button
+                                    {/* <button
                                         disabled
                                         className="w-full flex items-center justify-center gap-2 py-2 rounded-[3px] bg-black/40 border border-game-border text-game-muted/40 text-sm cursor-not-allowed"
                                     >
                                         <span className="text-base">G</span>
                                         Sign in with Google
-                                    </button>
+                                    </button> */}
+                                    <GoogleSignIn
+                                        onName={(n) =>
+                                            setName((current) => current || n)
+                                        }
+                                    />
                                     {/* What is this — desktop only, pushed to bottom */}
                                     <div className="hidden md:block">
                                         <div className="paper-stack">
@@ -624,8 +630,8 @@ export function Landing() {
                                                         ? "border-game-border/30 text-game-muted/30 cursor-not-allowed opacity-40"
                                                         : newRoomMode ===
                                                             m.value
-                                                        ? "bg-game-cyan/10 border-game-cyan/55 text-game-cyan shadow-[0_0_10px_rgba(56,189,248,0.12)]"
-                                                        : "bg-black/50 border-game-border text-game-muted hover:border-game-border/60 hover:text-game-text"
+                                                          ? "bg-game-cyan/10 border-game-cyan/55 text-game-cyan shadow-[0_0_10px_rgba(56,189,248,0.12)]"
+                                                          : "bg-black/50 border-game-border text-game-muted hover:border-game-border/60 hover:text-game-text"
                                                 }
                                             `}
                                         >

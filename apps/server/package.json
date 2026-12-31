@@ -13,6 +13,7 @@
         "@hono/node-server": "^2.0.0",
         "@upstash/redis": "^1.38.0",
         "@who-can-make24/shared": "workspace:*",
+        "google-auth-library": "^11.4.1",
         "hono": "^4.12.15",
         "socket.io": "^4.8.3"
     }
