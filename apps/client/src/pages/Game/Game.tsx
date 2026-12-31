@@ -213,7 +213,7 @@ export function Game() {
                         </PlayerArena>
                     )}
                 </div>
-                <div className="flex gap-3 h-36 shrink-0 max-w-3xl mx-auto w-full">
+                <div className="flex h-56 shrink-0 w-full px-14">
                     <ChatLog alwaysOpen={true} />
                 </div>
             </div>

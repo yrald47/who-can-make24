@@ -43,7 +43,7 @@ export function ChatLog({ alwaysOpen = false }: ChatLogProps) {
     const myId = sock.id ?? "";
 
     return (
-        <div className="flex gap-2 h-full">
+        <div className="flex flex-col md:flex-row gap-2 h-full w-full">
             {/* LOG */}
             <div className="flex-1 card-moco card-moco-cyan flex flex-col overflow-hidden">
                 <div className="top-bar-moco top-bar-moco-cyan shrink-0">
@@ -58,7 +58,7 @@ export function ChatLog({ alwaysOpen = false }: ChatLogProps) {
                         logMessages.map((m) => (
                             <p
                                 key={m.id}
-                                className="text-game-muted text-xs leading-relaxed"
+                                className="text-game-muted text-sm leading-relaxed"
                             >
                                 {m.text}
                             </p>
@@ -69,7 +69,7 @@ export function ChatLog({ alwaysOpen = false }: ChatLogProps) {
             </div>
 
             {/* CHAT */}
-            <div className="flex-1 card-moco card-moco-amber flex flex-col overflow-hidden">
+            <div className="flex-[2] md:flex-1 card-moco card-moco-amber flex flex-col overflow-hidden">
                 <div className="top-bar-moco top-bar-moco-amber shrink-0">
                     <span>Chat</span>
                 </div>
@@ -82,12 +82,12 @@ export function ChatLog({ alwaysOpen = false }: ChatLogProps) {
                         chatMessages.map((m) => (
                             <div key={m.id}>
                                 <span
-                                    className={`text-xs font-heading tracking-wider ${m.playerId === myId ? "text-game-amber" : "text-game-cyan"}`}
+                                    className={`text-sm font-heading tracking-wider ${m.playerId === myId ? "text-game-amber" : "text-game-cyan"}`}
                                 >
                                     {m.playerId === myId ? "You" : m.playerName}
                                     :
                                 </span>{" "}
-                                <span className="text-game-text text-xs">
+                                <span className="text-game-text text-sm">
                                     {m.text}
                                 </span>
                             </div>
@@ -111,7 +111,7 @@ export function ChatLog({ alwaysOpen = false }: ChatLogProps) {
                                     e.key === "Enter" && sendChat()
                                 }
                                 placeholder="Type a message..."
-                                className="flex-1 bg-transparent text-game-text text-xs placeholder:text-game-muted/30 outline-none"
+                                className="flex-1 min-w-0 bg-transparent text-game-text text-base md:text-sm placeholder:text-game-muted/30 outline-none"
                                 maxLength={200}
                             />
                             <button
