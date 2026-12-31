@@ -16,6 +16,7 @@ import {
     startTimer,
     checkAndOfferPvp,
     startPvpTimer,
+    pvpOfferPayload,
 } from "../game/gameHandlers";
 import {
     initGameState,
@@ -30,6 +31,8 @@ import {
     clearAllRateLimits,
 } from "../lib/rateLimiter";
 import { log } from "../lib/logger";
+
+import { remapPlayerId } from "../game/remapPlayerId";
 
 export function registerRoomHandlers(io: Server, socket: Socket) {
     function makePlayer(name: string, avatar: string): Player {
@@ -201,16 +204,17 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
             }
 
             if (gameState && oldSocketId) {
-                const oldScore = gameState.scores[oldSocketId] ?? 0;
-                gameState.scores[socket.id] = oldScore;
-                delete gameState.scores[oldSocketId];
+                // const oldScore = gameState.scores[oldSocketId] ?? 0;
+                // gameState.scores[socket.id] = oldScore;
+                // delete gameState.scores[oldSocketId];
 
-                gameState.bellPressers = gameState.bellPressers.map((id) =>
-                    id === oldSocketId ? socket.id : id,
-                );
-                gameState.candidates = gameState.candidates.map((id) =>
-                    id === oldSocketId ? socket.id : id,
-                );
+                // gameState.bellPressers = gameState.bellPressers.map((id) =>
+                //     id === oldSocketId ? socket.id : id,
+                // );
+                // gameState.candidates = gameState.candidates.map((id) =>
+                //     id === oldSocketId ? socket.id : id,
+                // );
+                remapPlayerId(gameState, oldSocketId, socket.id);
             }
 
             socket.join(roomId);
@@ -224,6 +228,16 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
                     timer: gameState.timer,
                     startTime: gameState.startTime,
                 });
+                if (gameState.pvpPending) {
+                    socket.emit(
+                        "game:pvp-offer",
+                        pvpOfferPayload(result.room.players, gameState),
+                    );
+                    // harus setelah offer: client mengosongkan vote saat offer diterima
+                    socket.emit("game:pvp-vote-update", {
+                        votes: gameState.pvpVotes,
+                    });
+                }
             }
         },
     );
@@ -335,7 +349,11 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
                         loserName: loser.name,
                         winnerId: winner.id,
                         scores: finalScores,
-                        players: currentRoom.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar }))
+                        players: currentRoom.players.map((p) => ({
+                            id: p.id,
+                            name: p.name,
+                            avatar: p.avatar,
+                        })),
                     });
                 }
 

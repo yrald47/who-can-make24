@@ -89,6 +89,7 @@ export function initPvpState(roomId: string): GameState | null {
     state.phase = "pvp";
     state.isPvp = true;
     state.pvpVotes = {};
+    state.pvpPending = false;
     state.deck = deck;
     state.currentCards = currentCards;
     state.round = 1;

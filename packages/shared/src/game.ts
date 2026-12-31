@@ -46,4 +46,5 @@ export type GameState = {
     isWild: boolean;
     isPvp: boolean;
     pvpVotes: Record<string, boolean>; // socketId → pilihan
+    pvpPending?: boolean; // tawaran PVP belum dijawab semua
 };

@@ -44,7 +44,11 @@ function getPlayerName(
     return room.players.find((p) => p.id === playerId)?.name ?? "Unknown";
 }
 
-function startGameTimer(io: Server, roomId: string, onExpired: (io: Server, roomId: string) => void,) {
+function startGameTimer(
+    io: Server,
+    roomId: string,
+    onExpired: (io: Server, roomId: string) => void,
+) {
     clearRoomTimer(roomId);
 
     const interval = setInterval(() => {
@@ -97,14 +101,14 @@ export function startPvpTimer(io: Server, roomId: string) {
 //                 clearRoomTimer(roomId);
 //                 return;
 //             }
-    
+
 //             if (remaining % 5 === 0 || remaining <= 5) {
 //                 io.to(roomId).emit("game:timer", {
 //                     seconds: remaining,
 //                     startTime: state.startTime,
 //                 });
 //             }
-    
+
 //             if (remaining <= 0) {
 //                 clearRoomTimer(roomId);
 //                 handlePvpTimerExpired(io, roomId);
@@ -356,6 +360,16 @@ async function handleUnsolvable(
     }, 3000);
 }
 
+export function pvpOfferPayload(
+    players: { id: string; name: string }[],
+    state: { isWild: boolean },
+) {
+    return {
+        players: players.map((p) => ({ id: p.id, name: p.name })),
+        isWild: state.isWild,
+    };
+}
+
 export async function checkAndOfferPvp(io: Server, roomId: string) {
     const state = getGameState(roomId);
     const room = await getRoomById(roomId);
@@ -365,12 +379,15 @@ export async function checkAndOfferPvp(io: Server, roomId: string) {
     if (room.players.length !== 2) return;
 
     state.pvpVotes = {};
+    state.pvpPending = true;
     clearRoomTimer(roomId);
 
-    io.to(roomId).emit("game:pvp-offer", {
-        players: room.players.map((p) => ({ id: p.id, name: p.name })),
-        isWild: state.isWild,
-    });
+    // io.to(roomId).emit("game:pvp-offer", {
+    //     players: room.players.map((p) => ({ id: p.id, name: p.name })),
+    //     isWild: state.isWild,
+    // });
+
+    io.to(roomId).emit("game:pvp-offer", pvpOfferPayload(room.players, state));
 }
 
 export function registerGameHandlers(io: Server, socket: Socket) {
