@@ -220,16 +220,6 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
             }
 
             if (gameState && oldSocketId) {
-                // const oldScore = gameState.scores[oldSocketId] ?? 0;
-                // gameState.scores[socket.id] = oldScore;
-                // delete gameState.scores[oldSocketId];
-
-                // gameState.bellPressers = gameState.bellPressers.map((id) =>
-                //     id === oldSocketId ? socket.id : id,
-                // );
-                // gameState.candidates = gameState.candidates.map((id) =>
-                //     id === oldSocketId ? socket.id : id,
-                // );
                 remapPlayerId(gameState, oldSocketId, socket.id);
             }
 
@@ -240,7 +230,10 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
 
             if (room.status === "playing" && gameState) {
                 socket.emit("game:reconnect", {
-                    gameState,
+                    gameState: {
+                        ...gameState,
+                        deck: Array(gameState.deck.length).fill(null),
+                    },
                     phase: gameState.phase,
                     timer: gameState.timer,
                     startTime: gameState.startTime,
