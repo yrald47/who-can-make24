@@ -21,3 +21,8 @@ socket.io.on("reconnect", () => {
     const token = savedToken();
     if (token) authenticate(token);
 });
+
+export function logout() {
+    sessionStorage.removeItem(KEY);
+    socket.emit("auth:logout");
+}

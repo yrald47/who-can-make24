@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { authenticate, savedToken, type AuthResult } from "../lib/googleAuth";
+import {
+    authenticate,
+    logout,
+    savedToken,
+    type AuthResult,
+} from "../lib/googleAuth";
 
 const SRC = "https://accounts.google.com/gsi/client";
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -9,22 +14,38 @@ declare global {
         google?: {
             accounts: {
                 id: {
-                    initialize(o: { client_id: string; callback: (r: { credential: string }) => void }): void;
-                    renderButton(el: HTMLElement, o: { theme?: string; size?: string; width?: number }): void;
+                    initialize(o: {
+                        client_id: string;
+                        callback: (r: { credential: string }) => void;
+                    }): void;
+                    renderButton(
+                        el: HTMLElement,
+                        o: {
+                            theme?: string;
+                            size?: string;
+                            width?: number;
+                            shape?: string;
+                        },
+                    ): void;
                 };
             };
         };
     }
 }
 
-export default function GoogleSignIn({ onName }: { onName: (name: string) => void }) {
+export default function GoogleSignIn({
+    onName,
+}: {
+    onName: (name: string) => void;
+}) {
     const ref = useRef<HTMLDivElement>(null);
     const [signedIn, setSignedIn] = useState(() => !!savedToken());
 
     const handle = (res: AuthResult) => {
         setSignedIn(res.ok);
         // samakan dengan validatePlayerName di server
-        if (res.ok) onName(res.name.replace(/[^\p{L}\p{N}\s_-]/gu, "").slice(0, 20));
+        if (res.ok)
+            onName(res.name.replace(/[^\p{L}\p{N}\s_-]/gu, "").slice(0, 20));
     };
 
     useEffect(() => {
@@ -36,20 +57,49 @@ export default function GoogleSignIn({ onName }: { onName: (name: string) => voi
         if (signedIn || !CLIENT_ID) return;
         const script =
             document.querySelector<HTMLScriptElement>(`script[src="${SRC}"]`) ??
-            document.head.appendChild(Object.assign(document.createElement("script"), { src: SRC, async: true }));
+            document.head.appendChild(
+                Object.assign(document.createElement("script"), {
+                    src: SRC,
+                    async: true,
+                }),
+            );
         const render = () => {
             if (!ref.current) return;
             window.google!.accounts.id.initialize({
                 client_id: CLIENT_ID,
                 callback: (r) => authenticate(r.credential, handle),
             });
-            window.google!.accounts.id.renderButton(ref.current, { theme: "filled_black", size: "large" });
+            window.google!.accounts.id.renderButton(ref.current, {
+                theme: "filled_black",
+                size: "medium",
+                shape: "rectangular",
+            });
         };
         if (window.google) render();
         else script.addEventListener("load", render);
         return () => script.removeEventListener("load", render);
     }, [signedIn]);
 
-    if (signedIn) return <p className="text-game-muted text-sm text-center">Signed in with Google ✓</p>;
+    // if (signedIn) return <p className="text-game-muted text-sm text-center">Signed in with Google ✓</p>;
+    // return <div ref={ref} className="flex justify-center" />;
+
+    if (signedIn)
+        return (
+            <div className="flex items-center justify-between gap-2">
+                <span className="text-game-muted text-sm">
+                    Signed in with Google ✓
+                </span>
+                <button
+                    type="button"
+                    onClick={() => {
+                        logout();
+                        setSignedIn(false);
+                    }}
+                    className="btn-moco btn-moco-ghost text-[0.6rem] py-1 px-3"
+                >
+                    <span>Log out</span>
+                </button>
+            </div>
+        );
     return <div ref={ref} className="flex justify-center" />;
 }

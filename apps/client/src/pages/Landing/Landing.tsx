@@ -257,14 +257,6 @@ export function Landing() {
                                         />
                                     </div>
 
-                                    {/* Google */}
-                                    {/* <button
-                                        disabled
-                                        className="w-full flex items-center justify-center gap-2 py-2 rounded-[3px] bg-black/40 border border-game-border text-game-muted/40 text-sm cursor-not-allowed"
-                                    >
-                                        <span className="text-base">G</span>
-                                        Sign in with Google
-                                    </button> */}
                                     <GoogleSignIn
                                         onName={(n) =>
                                             setName((current) => current || n)
