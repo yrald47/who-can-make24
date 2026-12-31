@@ -32,7 +32,7 @@ function App() {
     }
 
     return (
-        <div className="relative min-h-screen">
+        <div className="relative min-h-dvh">
             <Toaster
                 position="top-center"
                 theme="dark"

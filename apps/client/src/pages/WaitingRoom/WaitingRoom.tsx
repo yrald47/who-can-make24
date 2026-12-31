@@ -35,7 +35,7 @@ export function WaitingRoom() {
     }
 
     return (
-        <div className="min-h-screen flex flex-col">
+        <div className="min-h-dvh flex flex-col">
             {showLeaveConfirm && (
                 <ConfirmModal
                     message="Leave this room?"
@@ -54,7 +54,7 @@ export function WaitingRoom() {
                 />
             )}
             {/* Header */}
-            <div className="bg-game-bg/90 backdrop-blur-game-sm border-b border-game-border px-6 py-3 flex items-center justify-between">
+            <div className="sticky top-0 z-10 bg-game-bg/90 backdrop-blur-game-sm border-b border-game-border px-6 py-3 flex items-center justify-between">
                 <div>
                     <h1 className="font-heading text-game-text font-bold text-xl tracking-wide">
                         WHO CAN MAKE<span className="text-game-cyan">24</span>?

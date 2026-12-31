@@ -49,7 +49,7 @@ export function Game() {
     const isPvp = gameState.isPvp;
 
     return (
-        <div className="min-h-screen flex flex-col">
+        <div className="h-dvh flex flex-col md:h-auto md:min-h-dvh">
             {showRules && <RulesModal onClose={handleCloseRules} />}
 
             {/* Leave Confirm */}
@@ -219,8 +219,8 @@ export function Game() {
             </div>
 
             {/* Mobile layout */}
-            <div className="md:hidden flex flex-col flex-1">
-                <div className="flex-1 p-3" style={{ minHeight: 500 }}>
+            <div className="md:hidden flex flex-col flex-1 min-h-0">
+                <div className="flex-1 min-h-0 overflow-y-auto p-3">
                     {mobileTab === "game" &&
                         (isPvp ? (
                             <PvpPhase key={gameState.round} />
@@ -272,7 +272,7 @@ export function Game() {
                         </div>
                     )}
                     {mobileTab === "chat" && (
-                        <div className="h-full" style={{ minHeight: 400 }}>
+                        <div className="h-full">
                             <ChatLog />
                         </div>
                     )}

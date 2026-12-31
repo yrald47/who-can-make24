@@ -30,9 +30,9 @@ export function GameOver() {
     }
 
     return (
-        <div className="min-h-screen flex flex-col">
+        <div className="min-h-dvh flex flex-col">
             {/* Header */}
-            <div className="bg-game-bg/90 backdrop-blur-game-sm border-b border-game-border px-6 py-3 text-center">
+            <div className="sticky top-0 z-10 bg-game-bg/90 backdrop-blur-game-sm border-b border-game-border px-6 py-3 text-center">
                 <h1 className="font-heading text-game-text text-xl font-bold tracking-widest uppercase">
                     {pvpCoward
                         ? amICoward
