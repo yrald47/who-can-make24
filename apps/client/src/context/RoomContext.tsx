@@ -60,7 +60,6 @@ export function RoomProvider({ children }: { children: ReactNode }) {
             );
     }, []);
 
-
     useEffect(() => {
         const onLobbyReturned = ({ room }: { room: Room }) => {
             setCurrentRoom(room);
@@ -70,13 +69,13 @@ export function RoomProvider({ children }: { children: ReactNode }) {
             setRooms((prev) => prev.filter((r) => r.id !== roomId));
         };
 
-        // const onConnect = () => socket.emit("room:list");
         const onConnect = () => {
             socket.emit("room:list");
 
-            if (currentRoomRef.current) return;
+            // if (currentRoomRef.current) return;
 
             // Coba reconnect kalau ada roomId tersimpan
+            // socket baru = id baru, jadi harus daftar ulang walau masih di dalam room
             const identity = loadIdentity();
             if (identity?.roomId && identity.name && identity.avatar) {
                 // setIsReconnecting(true);
@@ -91,13 +90,15 @@ export function RoomProvider({ children }: { children: ReactNode }) {
                 });
             }
         };
-        
+
         const onReconnectFailed = () => {
             clearRoomId();
+            isReconnectingRef.current = false;
+            setCurrentRoom(null);
         };
 
         const onRoomList = ({ rooms }: { rooms: Room[] }) => setRooms(rooms);
-        
+
         const onRoomCreated = ({ room }: { room: Room }) => {
             setCurrentRoom(room);
             // Simpan identity — name dan avatar dari room.players
@@ -107,7 +108,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
         // const onRoomJoined = ({ room }: { room: Room }) => setCurrentRoom(room);
         const onRoomJoined = ({ room }: { room: Room }) => {
             setCurrentRoom(room);
-            if(!isReconnectingRef.current) {
+            if (!isReconnectingRef.current) {
                 const me = room.players.find((p) => p.id === socket.id);
                 if (me) saveIdentity(me.name, me.avatar, room.id, socket.id);
             } else {
@@ -123,7 +124,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
             }
             isReconnectingRef.current = false;
         };
-        
+
         const onRoomUpdated = ({ room }: { room: Room }) => {
             console.log("room:updated received", {
                 roomStatus: room.status,
@@ -138,12 +139,12 @@ export function RoomProvider({ children }: { children: ReactNode }) {
                 if (room.status === "playing") return room;
 
                 const stillInRoom = room.players.some(
-                    p => p.id === socket.id
+                    (p) => p.id === socket.id,
                 );
                 return stillInRoom ? room : null;
             });
         };
-        
+
         const onRoomError = ({ message }: { message: string }) => {
             toast.error(message, {
                 duration: 5000,
@@ -153,7 +154,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
                 },
             });
         };
-        
+
         const onGameStarted = ({ room }: { room: Room }) => {
             console.log("game:started received", room);
             setCurrentRoom(room);
@@ -265,7 +266,14 @@ export function RoomProvider({ children }: { children: ReactNode }) {
         avatar: string,
         isWild: boolean = false,
     ) {
-        socket.emit("room:create", { roomName, mode, isPrivate, name, avatar, isWild });
+        socket.emit("room:create", {
+            roomName,
+            mode,
+            isPrivate,
+            name,
+            avatar,
+            isWild,
+        });
     }
 
     function joinRoom(

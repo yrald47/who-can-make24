@@ -196,6 +196,9 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
                 !verifyReconnect(roomId, oldSocketId, token) ||
                 !validatePlayerName(name).valid
             ) {
+                log(
+                    `reconnect ditolak: room=${roomId} old=${oldSocketId} token=${token ? "ada" : "kosong"}`,
+                );
                 socket.emit("room:reconnect-failed");
                 return;
             }
