@@ -1,4 +1,6 @@
 import { io } from "socket.io-client";
+import { saveReconnectToken } from "./identity";
+
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL;
 
@@ -13,3 +15,5 @@ export const socket = io(SERVER_URL ?? "http://localhost:3001", {
     transports: ["websocket", "polling"],
     autoConnect: true,
 });
+
+socket.on("room:token", saveReconnectToken);

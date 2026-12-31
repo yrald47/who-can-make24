@@ -3,7 +3,12 @@ import type { ReactNode } from "react";
 import type { Room } from "@who-can-make24/shared";
 import { socket } from "../lib/socket";
 import { RoomContext } from "./roomContextInstance";
-import { loadIdentity, clearRoomId, saveIdentity } from "../lib/identity";
+import {
+    loadIdentity,
+    clearRoomId,
+    saveIdentity,
+    loadReconnectToken,
+} from "../lib/identity";
 import { toast } from "sonner";
 
 export interface RoomContextType {
@@ -26,35 +31,6 @@ export interface RoomContextType {
     ) => void;
     leaveRoom: () => void;
 }
-
-// const STORAGE_KEY = "wmc24_identity";
-
-// interface StoredIdentity {
-//     name: string;
-//     avatar: string;
-//     roomId: string | null;
-// }
-
-// function saveIdentity(name: string, avatar: string, roomId: string | null) {
-//     localStorage.setItem(STORAGE_KEY, JSON.stringify({ name, avatar, roomId }));
-// }
-
-// function loadIdentity(): StoredIdentity | null {
-//     try {
-//         const raw = localStorage.getItem(STORAGE_KEY);
-//         if (!raw) return null;
-//         return JSON.parse(raw);
-//     } catch {
-//         return null;
-//     }
-// }
-
-// function clearRoomId() {
-//     const identity = loadIdentity();
-//     if (!identity) return;
-//     saveIdentity(identity.name, identity.avatar, null);
-// }
-// export const RoomContext = createContext<RoomContextType | null>(null);
 
 export function RoomProvider({ children }: { children: ReactNode }) {
     console.log("RoomProvider mounted, socket id:", socket.id);
@@ -110,6 +86,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
                     name: identity.name,
                     avatar: identity.avatar,
                     oldSocketId: identity.socketId,
+                    token: loadReconnectToken(),
                     isReconnect: true,
                 });
             }
@@ -253,6 +230,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
                         name: identity.name,
                         avatar: identity.avatar,
                         oldSocketId: identity.socketId,
+                        token: loadReconnectToken(),
                     });
                 }
             }

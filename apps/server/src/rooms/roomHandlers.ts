@@ -17,6 +17,7 @@ import {
     checkAndOfferPvp,
     startPvpTimer,
     pvpOfferPayload,
+    declinePvp,
 } from "../game/gameHandlers";
 import {
     initGameState,
@@ -33,6 +34,7 @@ import {
 import { log } from "../lib/logger";
 
 import { remapPlayerId } from "../game/remapPlayerId";
+import { signReconnect, verifyReconnect } from "../lib/reconnectToken";
 
 export function registerRoomHandlers(io: Server, socket: Socket) {
     function makePlayer(name: string, avatar: string): Player {
@@ -124,6 +126,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
             }
 
             socket.emit("room:created", { room });
+            socket.emit("room:token", signReconnect(room.id, socket.id));
             log(
                 `Room created: ${room.name} (${room.id}) by ${host.name} [wild: ${room.isWild}]`,
             );
@@ -155,7 +158,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
             timestamp: Date.now(),
         });
         socket.emit("room:joined", { room: result.room });
-
+        socket.emit("room:token", signReconnect(result.room.id, socket.id));
         log(`${player.name} joined room ${roomId}`);
     });
 
@@ -167,11 +170,13 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
             name,
             avatar,
             oldSocketId,
+            token,
         }: {
             roomId: string;
             name: string;
             avatar: string;
             oldSocketId?: string;
+            token?: string;
         }) => {
             log(
                 `room:reconnect received - roomId: ${roomId}, name: ${name}, oldSocketId: ${oldSocketId}`,
@@ -186,6 +191,14 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
                 return;
             }
 
+            if (
+                !oldSocketId ||
+                !verifyReconnect(roomId, oldSocketId, token) ||
+                !validatePlayerName(name).valid
+            ) {
+                socket.emit("room:reconnect-failed");
+                return;
+            }
             const oldPlayer = room.players.find((p) => p.id === oldSocketId);
             const preservedIsHost = oldPlayer?.isHost ?? false;
 
@@ -219,6 +232,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
 
             socket.join(roomId);
             socket.emit("room:joined", { room: result.room });
+            socket.emit("room:token", signReconnect(result.room.id, socket.id));
             io.to(roomId).emit("room:updated", { room: result.room });
 
             if (room.status === "playing" && gameState) {
@@ -317,6 +331,13 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
     socket.on("room:leave", async () => {
         const currentRoom = await getRoomByPlayerId(socket.id);
         const roomId = currentRoom?.id;
+
+        if (currentRoom && getGameState(currentRoom.id)?.pvpPending) {
+            const leaver = currentRoom.players.find((p) => p.id === socket.id);
+            socket.leave(currentRoom.id);
+            await declinePvp(io, currentRoom.id, leaver?.name ?? "Someone");
+            return;
+        }
 
         // Cek apakah sedang PVP — kalau iya, yang leave = coward
         if (currentRoom?.status === "playing") {

@@ -1,4 +1,7 @@
 const STORAGE_KEY = "wmc24_identity";
+const TOKEN_KEY = "wcm24_reconnect_token";
+export const saveReconnectToken = (token: string) => localStorage.setItem(TOKEN_KEY, token);
+export const loadReconnectToken = () => localStorage.getItem(TOKEN_KEY);
 
 export interface StoredIdentity {
     name: string;
