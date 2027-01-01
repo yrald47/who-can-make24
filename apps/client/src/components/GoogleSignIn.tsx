@@ -98,10 +98,20 @@ export default function GoogleSignIn({
 
     if (signedIn)
         return (
-            <div key="signed-in" className="flex items-center justify-between gap-2">
+            <div
+                key="signed-in"
+                className="flex items-center justify-between gap-2"
+            >
                 <span className="text-game-muted text-sm">
                     Signed in with Google ✓
                 </span>
+                <button
+                    type="button"
+                    onClick={() => setShowProfile(true)}
+                    className="btn-moco btn-moco-ghost text-[0.6rem] py-1 px-3"
+                >
+                    <span>Profile</span>
+                </button>
                 <button
                     type="button"
                     onClick={() => {
@@ -110,13 +120,6 @@ export default function GoogleSignIn({
                     }}
                     className="btn-moco btn-moco-ghost text-[0.6rem] py-1 px-3"
                 >
-                    <button
-                        type="button"
-                        onClick={() => setShowProfile(true)}
-                        className="btn-moco btn-moco-ghost text-[0.6rem] py-1 px-3"
-                    >
-                        <span>Profile</span>
-                    </button>
                     {showProfile && (
                         <dialog
                             ref={(el) => el?.showModal()}
