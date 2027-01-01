@@ -10,6 +10,7 @@ import { PvpPhase } from "./components/phases/PvpPhase";
 import { avatarSrc } from "@who-can-make24/shared";
 import { ConfirmModal } from "../../components/ConfirmModal/ConfirmModal";
 import { BoardBar } from "./components/BoardBar";
+import { savedToken } from "../../lib/googleAuth";
 
 type MobileTab = "game" | "players" | "chat";
 
@@ -84,8 +85,8 @@ export function Game() {
                 <ConfirmModal
                     message={isPvp ? "Leave the PVP match?" : "Leave the game?"}
                     subMessage={
-                        isPvp
-                            ? "Leaving a PVP match counts as a forfeit. Your opponent wins."
+                        savedToken()
+                            ? "Leaving mid-game makes you a coward, and it goes on your record. Still wanna go?"
                             : "Your progress and score will be lost."
                     }
                     confirmLabel="Leave"

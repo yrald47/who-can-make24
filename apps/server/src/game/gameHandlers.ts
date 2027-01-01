@@ -37,6 +37,9 @@ import {
     pointRateLimiter,
 } from "../lib/rateLimiter";
 
+import { saveMatch, trackMatch } from "../db/recordMatch";
+import { recordBuzz, recordSolved } from "./matchTracker";
+
 function getPlayerName(
     room: { players: { id: string; name: string }[] },
     playerId: string,
@@ -112,6 +115,7 @@ async function handlePvpTimerExpired(io: Server, roomId: string) {
         if (!newState) return;
 
         if (newState.phase === "finished") {
+            saveMatch(io, roomId, newState.scores);
             io.to(roomId).emit("game:over", { scores: newState.scores });
             deleteGameState(roomId);
             return;
@@ -260,6 +264,7 @@ async function calculateAndEmitRoundResult(io: Server, roomId: string) {
         if (!newState) return;
 
         if (newState.phase === "finished") {
+            saveMatch(io, roomId, newState.scores);
             io.to(roomId).emit("game:over", { scores: newState.scores });
             deleteGameState(roomId);
             return;
@@ -342,6 +347,9 @@ export async function declinePvp(
     declinedBy: string,
 ) {
     if (!getGameState(roomId)) return;
+    const state = getGameState(roomId);
+    if (!state) return;
+    saveMatch(io, roomId, state.scores);
     // dihapus sebelum await supaya tidak diproses dua kali
     clearRoomTimer(roomId);
     deleteGameState(roomId);
@@ -411,6 +419,7 @@ export function registerGameHandlers(io: Server, socket: Socket) {
         const state = pressBell(room.id, socket.id, totalPlayers);
         if (!state) return;
 
+        recordBuzz(room.id, socket.id, Date.now() - state.roundStartedAt!);
         resetTimer(room.id);
 
         const allPlayerIds = room.players.map((p: { id: string }) => p.id);
@@ -573,6 +582,7 @@ export function registerGameHandlers(io: Server, socket: Socket) {
 
         const result = submitProof(room.id, socket.id, steps);
         if (!result) return;
+        if (result.isCorrect) recordSolved(room.id, socket.id);
 
         io.to(room.id).emit("game:proof-submitted", {
             playerId: socket.id,
@@ -644,8 +654,11 @@ export function registerGameHandlers(io: Server, socket: Socket) {
         );
         if (!allAccepted) return;
 
+        saveMatch(io, room.id, getGameState(room.id)!.scores); // harus sebelum skor di-reset
         const newState = initPvpState(room.id);
         if (!newState) return;
+
+        trackMatch(io, room.id, "pvp", room.players);
 
         io.to(room.id).emit("game:pvp-started", {
             scores: newState.scores,
@@ -702,6 +715,7 @@ export function registerGameHandlers(io: Server, socket: Socket) {
             if (!newState) return;
 
             if (newState.phase === "finished") {
+                saveMatch(io, room.id, newState.scores);
                 io.to(room.id).emit("game:over", { scores: newState.scores });
                 deleteGameState(room.id);
                 return;
@@ -732,6 +746,10 @@ export function registerGameHandlers(io: Server, socket: Socket) {
 
         const result = submitPvpProof(room.id, socket.id, steps);
         if (!result) return;
+        if (result.isCorrect) {
+            recordSolved(room.id, socket.id);
+            recordBuzz(room.id, socket.id, Date.now() - result.state.startTime);
+        }
 
         const playerName = getPlayerName(room, socket.id);
 
@@ -772,6 +790,7 @@ export function registerGameHandlers(io: Server, socket: Socket) {
             if (!newState) return;
 
             if (newState.phase === "finished") {
+                saveMatch(io, room.id, newState.scores);
                 io.to(room.id).emit("game:over", { scores: newState.scores });
                 deleteGameState(room.id);
                 return;

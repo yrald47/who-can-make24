@@ -36,6 +36,9 @@ import { log } from "../lib/logger";
 import { remapPlayerId } from "../game/remapPlayerId";
 import { signReconnect, verifyReconnect } from "../lib/reconnectToken";
 
+import { saveMatch, trackMatch } from "../db/recordMatch";
+import { movePlayer, recordFled } from "../game/matchTracker";
+
 export function registerRoomHandlers(io: Server, socket: Socket) {
     function makePlayer(name: string, avatar: string): Player {
         return {
@@ -221,6 +224,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
 
             if (gameState && oldSocketId) {
                 remapPlayerId(gameState, oldSocketId, socket.id);
+                movePlayer(roomId, oldSocketId, socket.id);
             }
 
             socket.join(roomId);
@@ -289,6 +293,13 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
             initPvpState(room.id);
         }
 
+        trackMatch(
+            io,
+            room.id,
+            room.mode === "pvp" ? "pvp" : "casual",
+            room.players,
+        );
+
         const currentState = getGameState(room.id)!;
 
         io.to(room.id).emit("game:started", { room });
@@ -328,6 +339,9 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
     socket.on("room:leave", async () => {
         const currentRoom = await getRoomByPlayerId(socket.id);
         const roomId = currentRoom?.id;
+
+        const live = currentRoom?.status === "playing" ? getGameState(currentRoom.id) : undefined;
+        if (live) recordFled(currentRoom!.id, socket.id, live.isPvp ? 0 : (live.scores[socket.id] ?? 0));
 
         if (currentRoom && getGameState(currentRoom.id)?.pvpPending) {
             const leaver = currentRoom.players.find((p) => p.id === socket.id);
@@ -373,8 +387,13 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
                             avatar: p.avatar,
                         })),
                     });
-                }
 
+                    saveMatch(io, currentRoom.id, {
+                        [winner.id]: gameState.scores[winner.id] ?? 0,
+                        [loser.id]: 0,
+                    });
+                }
+                    
                 deleteGameState(currentRoom.id);
             }
         }

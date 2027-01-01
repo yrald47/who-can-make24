@@ -15,12 +15,12 @@ function generateDeck(isWild: boolean): Card[] {
                 value === 1
                     ? "A"
                     : value === 11
-                        ? "J"
-                        : value === 12
+                      ? "J"
+                      : value === 12
                         ? "Q"
                         : value === 13
-                            ? "K"
-                            : String(value);
+                          ? "K"
+                          : String(value);
             deck.push({ value, suit, display });
         }
     }
@@ -123,8 +123,12 @@ export function castPvpVote(
     state.pvpVotes[playerId] = accept;
 
     // const playerIds = Object.keys(state.scores);
-    const allVoted = activePlayerIds.every((id) => state.pvpVotes[id] !== undefined);
-    const allAccepted = activePlayerIds.every((id) => state.pvpVotes[id] === true);
+    const allVoted = activePlayerIds.every(
+        (id) => state.pvpVotes[id] !== undefined,
+    );
+    const allAccepted = activePlayerIds.every(
+        (id) => state.pvpVotes[id] === true,
+    );
 
     return { votes: state.pvpVotes, allVoted, allAccepted };
 }
@@ -230,6 +234,8 @@ export function pressBell(
     const remainingPlayers = totalPlayers - state.bellPressers.length;
     if (remainingPlayers <= 1) return null;
 
+    // bel pertama: startTime masih waktu awal ronde
+    if (state.bellPressers.length === 0) state.roundStartedAt = state.startTime;
     state.bellPressers.push(playerId);
     return state;
 }
