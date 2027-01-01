@@ -375,8 +375,8 @@ export function Landing() {
                                             showRoomList
                                                 ? "rotate-180"
                                                 : selectedRoom
-                                                ? ""
-                                                : "motion-safe:animate-bounce"
+                                                  ? ""
+                                                  : "motion-safe:animate-bounce"
                                         }
                                     >
                                         ▲
@@ -407,46 +407,56 @@ export function Landing() {
 
                             {/* Mobile: Room list drawer */}
                             {showRoomList && (
-                                <div className="md:hidden fixed inset-x-0 bottom-[52px] bg-game-bg border-y border-[#3d5a7a] rounded-t-[6px] shadow-[0_-8px_32px_rgba(0,0,0,0.6),0_-2px_0_rgba(56,189,248,0.15)] max-h-[55vh] p-4 z-30 flex flex-col gap-2 overflow-y-auto">
-                                    <p className="text-[0.6rem] font-heading tracking-[0.18em] uppercase text-game-muted/40 px-1 shrink-0">
-                                        Choose a Room
-                                    </p>
-                                    {publicRooms.length === 0 ? (
-                                        <p className="text-game-muted/40 text-xs text-center py-2 font-heading tracking-widest">
-                                            NO ACTIVE ROOMS
-                                        </p>
-                                    ) : (
-                                        <div className="grid grid-cols-2 gap-2">
-                                            {publicRooms.map((room) => (
-                                                <RoomCard
-                                                    key={room.id}
-                                                    room={room}
-                                                    isSelected={
-                                                        selectedRoomId ===
-                                                        room.id
-                                                    }
-                                                    onClick={() => {
-                                                        setSelectedRoomId(
-                                                            selectedRoomId ===
-                                                                room.id
-                                                                ? null
-                                                                : room.id,
-                                                        );
-                                                        setShowRoomList(false);
-                                                    }}
-                                                />
-                                            ))}
+                                // <div className="md:hidden fixed inset-x-0 bottom-[52px] bg-game-bg border-y border-[#3d5a7a] rounded-t-[6px] shadow-[0_-8px_32px_rgba(0,0,0,0.6),0_-2px_0_rgba(56,189,248,0.15)] max-h-[55vh] p-4 z-30 flex flex-col gap-2 overflow-y-auto">
+                                //     <p className="text-[0.6rem] font-heading tracking-[0.18em] uppercase text-game-muted/40 px-1 shrink-0">
+                                //         Choose a Room
+                                //     </p>
+                                <div className="md:hidden fixed inset-x-0 bottom-[52px] z-30 px-3 pb-2">
+                                    <div className="card-moco card-moco-amber flex flex-col max-h-[55dvh]">
+                                        <div className="top-bar-moco top-bar-moco-amber shrink-0">
+                                            <span>Choose a Room</span>
                                         </div>
-                                    )}
-                                    <button
-                                        onClick={() => {
-                                            setShowRoomList(false);
-                                            setShowCreate(true);
-                                        }}
-                                        className="btn-moco btn-moco-ghost w-full mt-1"
-                                    >
-                                        <span>+ Create Room</span>
-                                    </button>
+                                        <div className="scroll-moco p-3 overflow-y-auto">
+                                            {publicRooms.length === 0 ? (
+                                                <p className="text-game-muted/40 text-xs text-center py-2 font-heading tracking-widest">
+                                                    NO ACTIVE ROOMS
+                                                </p>
+                                            ) : (
+                                                <div className="grid grid-cols-2 gap-2">
+                                                    {publicRooms.map((room) => (
+                                                        <RoomCard
+                                                            key={room.id}
+                                                            room={room}
+                                                            isSelected={
+                                                                selectedRoomId ===
+                                                                room.id
+                                                            }
+                                                            onClick={() => {
+                                                                setSelectedRoomId(
+                                                                    selectedRoomId ===
+                                                                        room.id
+                                                                        ? null
+                                                                        : room.id,
+                                                                );
+                                                                setShowRoomList(
+                                                                    false,
+                                                                );
+                                                            }}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            )}
+                                            <button
+                                                onClick={() => {
+                                                    setShowRoomList(false);
+                                                    setShowCreate(true);
+                                                }}
+                                                className="btn-moco btn-moco-ghost w-full mt-1"
+                                            >
+                                                <span>Create Room</span>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             )}
                         </div>

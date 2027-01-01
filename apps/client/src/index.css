@@ -513,3 +513,8 @@ h3,
         opacity: 0.4;
     }
 }
+
+.scroll-moco {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(61, 90, 122) transparent;
+}
