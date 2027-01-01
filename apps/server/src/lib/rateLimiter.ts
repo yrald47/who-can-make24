@@ -71,6 +71,11 @@ export const authRateLimiter = createRateLimiter({
     windowMs: 60000,
 })
 
+export const profileRateLimiter = createRateLimiter({
+    maxEvents: 10,
+    windowMs: 60000,
+});
+
 export function clearAllRateLimits(socketId: string): void {
     authRateLimiter.clear(socketId);
     bellRateLimiter.clear(socketId);
@@ -82,4 +87,6 @@ export function clearAllRateLimits(socketId: string): void {
     createRoomRateLimiter.clear(socketId);
     joinRateLimiter.clear(socketId);
     pointRateLimiter.clear(socketId);
+    profileRateLimiter.clear(socketId);
 }
+

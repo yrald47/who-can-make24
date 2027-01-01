@@ -49,3 +49,11 @@ export type GameState = {
     pvpPending?: boolean; // tawaran PVP belum dijawab semua
     roundStartedAt?: number;
 };
+
+export interface ModeStats {
+    mode: "casual" | "pvp";
+    played: number; wins: number; losses: number; fled: number;
+    avg_score: number | null; high_score: number | null; low_score: number | null;
+    avg_solved: number | null; max_solved: number | null; min_solved: number | null;
+    fastest_ms: number | null;
+}

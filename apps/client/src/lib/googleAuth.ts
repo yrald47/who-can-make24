@@ -11,7 +11,11 @@ export function authenticate(
 ) {
     socket.emit("auth:google", { token }, (res: AuthResult) => {
         if (res.ok) sessionStorage.setItem(KEY, token);
-        else sessionStorage.removeItem(KEY);
+        else {
+            sessionStorage.removeItem(KEY);
+            window.dispatchEvent(new Event("wcm24:signed-out"));
+        }
+        // else sessionStorage.removeItem(KEY);
         onResult?.(res);
     });
 }

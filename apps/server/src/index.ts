@@ -6,6 +6,7 @@ import { registerRoomHandlers } from "./rooms/roomHandlers";
 import { registerGameHandlers } from "./game/gameHandlers";
 import { registerAuthHandlers } from "./auth/authHandlers";
 import { log } from "./lib/logger";
+import { registerProfileHandlers } from "./db/profile";
 
 const app = new Hono();
 
@@ -64,6 +65,7 @@ io.on("connection", (socket) => {
     registerRoomHandlers(io, socket);
     registerGameHandlers(io, socket);
     registerAuthHandlers(socket);
+    registerProfileHandlers(socket);
 });
 
 httpServer.listen(3001, "0.0.0.0", () => {

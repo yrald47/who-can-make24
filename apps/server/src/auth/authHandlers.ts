@@ -8,8 +8,8 @@ const googleClient = new OAuth2Client();
 export function registerAuthHandlers(socket: Socket) {
     socket.on("auth:logout", () => {
         delete socket.data.user;
-    })
-    
+    });
+
     socket.on("auth:google", async (payload: unknown, ack: unknown) => {
         if (typeof ack !== "function") return;
         const token = (payload as { token?: unknown } | null)?.token;
@@ -32,7 +32,9 @@ export function registerAuthHandlers(socket: Socket) {
             socket.data.user = { sub: user.sub };
             ack({ ok: true, name: user.given_name ?? "" });
         } catch (err) {
-            log("auth:google ditolak", (err as Error).message);
+            // log("auth:google ditolak", (err as Error).message);
+            // pesan asli memuat isi token (email, nama)
+            log("auth:google ditolak", (err as Error).message.split(":")[0]);
             ack({ ok: false });
         }
     });

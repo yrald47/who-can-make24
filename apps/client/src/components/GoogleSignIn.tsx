@@ -6,6 +6,8 @@ import {
     type AuthResult,
 } from "../lib/googleAuth";
 
+import { ProfilePanel } from "./ProfilePanel";
+
 const SRC = "https://accounts.google.com/gsi/client";
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
@@ -47,6 +49,16 @@ export default function GoogleSignIn({
         if (res.ok)
             onName(res.name.replace(/[^\p{L}\p{N}\s_-]/gu, "").slice(0, 20));
     });
+    const [showProfile, setShowProfile] = useState(false);
+    useEffect(() => {
+        const onSignedOut = () => {
+            setSignedIn(false);
+            setShowProfile(false);
+        };
+        window.addEventListener("wcm24:signed-out", onSignedOut);
+        return () =>
+            window.removeEventListener("wcm24:signed-out", onSignedOut);
+    }, []);
 
     useEffect(() => {
         const token = savedToken();
@@ -67,7 +79,8 @@ export default function GoogleSignIn({
             if (!ref.current) return;
             window.google!.accounts.id.initialize({
                 client_id: CLIENT_ID,
-                callback: (r) => authenticate(r.credential, (res) => handle(res)),
+                callback: (r) =>
+                    authenticate(r.credential, (res) => handle(res)),
             });
             window.google!.accounts.id.renderButton(ref.current, {
                 theme: "filled_black",
@@ -85,7 +98,7 @@ export default function GoogleSignIn({
 
     if (signedIn)
         return (
-            <div className="flex items-center justify-between gap-2">
+            <div key="signed-in" className="flex items-center justify-between gap-2">
                 <span className="text-game-muted text-sm">
                     Signed in with Google ✓
                 </span>
@@ -97,9 +110,31 @@ export default function GoogleSignIn({
                     }}
                     className="btn-moco btn-moco-ghost text-[0.6rem] py-1 px-3"
                 >
+                    <button
+                        type="button"
+                        onClick={() => setShowProfile(true)}
+                        className="btn-moco btn-moco-ghost text-[0.6rem] py-1 px-3"
+                    >
+                        <span>Profile</span>
+                    </button>
+                    {showProfile && (
+                        <dialog
+                            ref={(el) => el?.showModal()}
+                            onClose={() => setShowProfile(false)}
+                            aria-label="Your profile"
+                            className="m-auto w-[calc(100%-2rem)] max-w-sm max-h-[80dvh] overflow-y-auto p-4 rounded-[4px] bg-game-bg text-game-text border border-game-border backdrop:bg-black/70"
+                        >
+                            <ProfilePanel />
+                            <form method="dialog" className="mt-2">
+                                <button className="btn-moco btn-moco-ghost w-full">
+                                    <span>Close</span>
+                                </button>
+                            </form>
+                        </dialog>
+                    )}
                     <span>Log out</span>
                 </button>
             </div>
         );
-    return <div ref={ref} className="flex justify-center" />;
+    return <div key="google" ref={ref} className="flex justify-center" />;
 }
