@@ -127,7 +127,7 @@ export function PvpPhase() {
     const OPERATORS: ("+" | "-" | "*" | "/")[] = ["+", "-", "*", "/"];
 
     return (
-        <div className="h-full flex flex-col items-center justify-center gap-4 p-4">
+        <div className="h-full flex flex-col items-center justify-center gap-4 p-4 pt-12">
             {/* Header */}
             <div className="flex items-center gap-3">
                 <p className="section-label">⚡ PVP — Race to 24</p>

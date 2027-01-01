@@ -367,9 +367,20 @@ export function Landing() {
                                     onClick={() =>
                                         setShowRoomList(!showRoomList)
                                     }
-                                    className="text-xs text-game-muted opacity-60 hover:opacity-100 transition-opacity font-heading tracking-wider flex items-center gap-1"
+                                    className="text-xs text-game-cyan font-heading tracking-wider flex items-center gap-2 px-3 py-1.5 rounded-[3px] border border-game-cyan/40 bg-game-cyan/10"
                                 >
-                                    ⊞{" "}
+                                    <span
+                                        aria-hidden="true"
+                                        className={
+                                            showRoomList
+                                                ? "rotate-180"
+                                                : selectedRoom
+                                                ? ""
+                                                : "motion-safe:animate-bounce"
+                                        }
+                                    >
+                                        ▲
+                                    </span>
                                     {selectedRoom
                                         ? `${selectedRoom.name}`
                                         : "Random or choose room"}
@@ -396,7 +407,7 @@ export function Landing() {
 
                             {/* Mobile: Room list drawer */}
                             {showRoomList && (
-                                <div className="md:hidden absolute inset-x-0 bottom-[52px] bg-game-bg border border-game-border border-b-0 rounded-t-[6px] shadow-[0_-8px_32px_rgba(0,0,0,0.6),0_-1px_0_rgba(56,189,248,0.15)] max-h-[55vh] p-4 z-30 flex flex-col gap-2 overflow-y-auto">
+                                <div className="md:hidden fixed inset-x-0 bottom-[52px] bg-game-bg border-y border-[#3d5a7a] rounded-t-[6px] shadow-[0_-8px_32px_rgba(0,0,0,0.6),0_-2px_0_rgba(56,189,248,0.15)] max-h-[55vh] p-4 z-30 flex flex-col gap-2 overflow-y-auto">
                                     <p className="text-[0.6rem] font-heading tracking-[0.18em] uppercase text-game-muted/40 px-1 shrink-0">
                                         Choose a Room
                                     </p>

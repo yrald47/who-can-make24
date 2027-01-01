@@ -308,6 +308,7 @@ export function registerRoomHandlers(io: Server, socket: Socket) {
             io.to(room.id).emit("game:round-start", {
                 cards: gameState.currentCards,
                 round: gameState.round,
+                totalRounds: gameState.totalRounds,
                 deckRemaining: gameState.deck.length,
                 timer: gameState.timer,
                 startTime: gameState.startTime,

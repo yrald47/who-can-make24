@@ -63,12 +63,12 @@ export function WaitingRoom() {
                         › Waiting Room
                     </p>
                 </div>
-                <button
+                {/* <button
                     onClick={() => setShowLeaveConfirm(true)}
                     className="text-game-muted hover:text-game-coral text-xs transition-colors font-heading tracking-wider"
                 >
                     ← LEAVE
-                </button>
+                </button> */}
             </div>
 
             {/* Main */}
@@ -177,6 +177,13 @@ export function WaitingRoom() {
                                 Waiting for host to start...
                             </div>
                         )}
+                        <button
+                            type="button"
+                            onClick={() => setShowLeaveConfirm(true)}
+                            className="btn-moco btn-moco-ghost w-full mt-3"
+                        >
+                            <span>← Leave</span>
+                        </button>
                     </div>
                 </div>
             </div>

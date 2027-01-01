@@ -90,40 +90,6 @@ export function startPvpTimer(io: Server, roomId: string) {
     startGameTimer(io, roomId, handlePvpTimerExpired);
 }
 
-// export function startPvpTimer(io: Server, roomId: string) {
-//     clearRoomTimer(roomId);
-
-//     const interval = setInterval(() => {
-//         try {
-//             const remaining = tickTimer(roomId);
-//             const state = getGameState(roomId);
-//             if (!state) {
-//                 clearRoomTimer(roomId);
-//                 return;
-//             }
-
-//             if (remaining % 5 === 0 || remaining <= 5) {
-//                 io.to(roomId).emit("game:timer", {
-//                     seconds: remaining,
-//                     startTime: state.startTime,
-//                 });
-//             }
-
-//             if (remaining <= 0) {
-//                 clearRoomTimer(roomId);
-//                 handlePvpTimerExpired(io, roomId);
-//             }
-//         } catch (error) {
-//             console.error(`[PVP timer] Error in room ${roomId}:`, error);
-//             clearRoomTimer(roomId);
-//         }
-//     }, 1000);
-
-//     setTimerInterval(roomId, interval);
-// }
-
-// Public wrappers — dipanggil dari roomHandlers dan internal
-
 async function handlePvpTimerExpired(io: Server, roomId: string) {
     const state = getGameState(roomId);
     if (!state || state.phase !== "pvp") return;
@@ -400,11 +366,6 @@ export async function checkAndOfferPvp(io: Server, roomId: string) {
     state.pvpPending = true;
     clearRoomTimer(roomId);
 
-    // io.to(roomId).emit("game:pvp-offer", {
-    //     players: room.players.map((p) => ({ id: p.id, name: p.name })),
-    //     isWild: state.isWild,
-    // });
-
     io.to(roomId).emit("game:pvp-offer", pvpOfferPayload(room.players, state));
 
     setTimeout(() => {
@@ -664,20 +625,6 @@ export function registerGameHandlers(io: Server, socket: Socket) {
         if (!state?.pvpPending) return;
 
         if (!accept) {
-            // clearRoomTimer(room.id);
-            // deleteGameState(room.id);
-
-            // const decliner = room.players.find((p) => p.id === socket.id);
-
-            // io.to(room.id).emit("game:pvp-declined", {
-            //     declinedBy: decliner?.name ?? "Someone",
-            // });
-
-            // for (const p of room.players) {
-            //     await leaveRoom(p.id);
-            // }
-            // await deleteRoom(room.id);
-            // io.emit("room:removed", { roomId: room.id });
             const decliner = room.players.find((p) => p.id === socket.id);
             await declinePvp(io, room.id, decliner?.name ?? "Someone");
             return;
@@ -842,5 +789,3 @@ export function registerGameHandlers(io: Server, socket: Socket) {
         }, 3000);
     });
 }
-
-// export { startTimer };

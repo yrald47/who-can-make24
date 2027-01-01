@@ -71,6 +71,7 @@ export interface PvpOffer {
 interface RoundStartPayload {
     cards: Card[];
     round: number;
+    totalRounds?: number
     deckRemaining: number;
     timer: number;
     startTime: number;
@@ -197,6 +198,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
                             ...prev,
                             currentCards: data.cards,
                             round: data.round,
+                            totalRounds: data.totalRounds ?? prev.totalRounds,
                             deck: Array(data.deckRemaining).fill(null),
                             phase: prev.isPvp ? "pvp" : "playing",
                             bellPressers: [],
@@ -468,8 +470,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }, []);
 
     // Client-side timer interpolation
+    const startTime = gameState?.startTime;
     useEffect(() => {
-        if (!gameState || !phase) return;
+        // if (!gameState || !phase) return;
+        if (startTime === undefined || !phase) return;
+
         if (phase === "result" || phase === "finished") return;
 
         const interval = setInterval(() => {
@@ -477,7 +482,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         }, 1000);
 
         return () => clearInterval(interval);
-    }, [gameState?.startTime, phase]);
+    }, [startTime, phase]);
 
     function submitBell() {
         socket.emit("game:bell");

@@ -9,6 +9,7 @@ import { RulesModal } from "./components/RulesModal";
 import { PvpPhase } from "./components/phases/PvpPhase";
 import { avatarSrc } from "@who-can-make24/shared";
 import { ConfirmModal } from "../../components/ConfirmModal/ConfirmModal";
+import { BoardBar } from "./components/BoardBar";
 
 type MobileTab = "game" | "players" | "chat";
 
@@ -47,6 +48,32 @@ export function Game() {
         ...new Set(Object.values(gameState.pointingTargets)),
     ];
     const isPvp = gameState.isPvp;
+
+    const board = (
+        <div className="relative h-full">
+            <BoardBar
+                onShowRules={() => setShowRules(true)}
+                onLeave={() => setShowLeaveConfirm(true)}
+                round={
+                    isPvp
+                        ? `Ronde ${gameState.round}`
+                        : `Ronde ${gameState.round}/${gameState.totalRounds}`
+                }
+                roomName={
+                    <>
+                        {currentRoom.name}
+                        {currentRoom.isWild && " 🃏"}
+                        {isPvp && " ⚡PVP"}
+                    </>
+                }
+            />
+            {isPvp ? (
+                <PvpPhase key={gameState.round} />
+            ) : (
+                <Playboard />
+            )}
+        </div>
+    );
 
     return (
         <div className="h-dvh flex flex-col md:h-auto md:min-h-dvh">
@@ -109,15 +136,15 @@ export function Game() {
                                                 pvpVotes[p.id] === true
                                                     ? "text-game-green"
                                                     : pvpVotes[p.id] === false
-                                                    ? "text-game-coral"
-                                                    : "text-game-muted/50"
+                                                      ? "text-game-coral"
+                                                      : "text-game-muted/50"
                                             }
                                         >
                                             {pvpVotes[p.id] === true
                                                 ? "✓ Accept"
                                                 : pvpVotes[p.id] === false
-                                                ? "✗ Decline"
-                                                : "Waiting..."}
+                                                  ? "✗ Decline"
+                                                  : "Waiting..."}
                                         </span>
                                     </div>
                                 ))}
@@ -163,7 +190,7 @@ export function Game() {
                     <h1 className="font-heading text-game-text font-bold text-sm md:text-base tracking-wide">
                         WHO CAN MAKE<span className="text-game-cyan">24</span>?
                     </h1>
-                    <span className="text-game-muted text-xs border border-game-border px-2 py-0.5 rounded-[3px] font-heading tracking-wider">
+                    {/* <span className="text-game-muted text-xs border border-game-border px-2 py-0.5 rounded-[3px] font-heading tracking-wider">
                         {currentRoom.name}
                         {currentRoom.isWild && (
                             <span className="text-game-amber ml-1">🃏</span>
@@ -171,9 +198,9 @@ export function Game() {
                         {isPvp && (
                             <span className="text-game-amber ml-1">⚡PVP</span>
                         )}
-                    </span>
+                    </span> */}
                 </div>
-                <span className="badge-moco badge-moco-ghost text-[0.6rem]">
+                {/* <span className="badge-moco badge-moco-ghost text-[0.6rem]">
                     RND {gameState.round}
                 </span>
                 <button
@@ -181,7 +208,7 @@ export function Game() {
                     className="text-game-muted hover:text-game-coral text-xs transition-colors font-heading tracking-wider"
                 >
                     ← LEAVE
-                </button>
+                </button> */}
             </div>
 
             {/* Desktop layout */}
@@ -197,7 +224,8 @@ export function Game() {
                                 pointedPlayers={pointedPlayers}
                                 scores={gameState.scores}
                             >
-                                <PvpPhase key={gameState.round} />
+                                {/* <PvpPhase key={gameState.round} /> */}
+                                {board}
                             </PlayerArena>
                         </div>
                     ) : (
@@ -209,7 +237,8 @@ export function Game() {
                             pointedPlayers={pointedPlayers}
                             scores={gameState.scores}
                         >
-                            <Playboard onShowRules={() => setShowRules(true)} />
+                            {/* <Playboard onShowRules={() => setShowRules(true)} /> */}
+                            {board}
                         </PlayerArena>
                     )}
                 </div>
@@ -222,11 +251,12 @@ export function Game() {
             <div className="md:hidden flex flex-col flex-1 min-h-0">
                 <div className="flex-1 min-h-0 overflow-y-auto p-3">
                     {mobileTab === "game" &&
-                        (isPvp ? (
-                            <PvpPhase key={gameState.round} />
-                        ) : (
-                            <Playboard onShowRules={() => setShowRules(true)} />
-                        ))}
+                        // (isPvp ? (
+                        //     <PvpPhase key={gameState.round} />
+                        // ) : (
+                        //     <Playboard onShowRules={() => setShowRules(true)} />
+                        // ))}
+                        board}
                     {mobileTab === "players" && (
                         <div className="flex flex-col gap-2">
                             {currentRoom.players.map((player) => (
@@ -286,14 +316,14 @@ export function Game() {
                             tab === "game"
                                 ? "🎮"
                                 : tab === "players"
-                                ? "👥"
-                                : "💬";
+                                  ? "👥"
+                                  : "💬";
                         const label =
                             tab === "game"
                                 ? "Game"
                                 : tab === "players"
-                                ? "Players"
-                                : "Chat";
+                                  ? "Players"
+                                  : "Chat";
                         return (
                             <button
                                 key={tab}

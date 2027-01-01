@@ -6,8 +6,8 @@ import { useSocket } from "../../../../hooks/useSocket";
 interface PlayingPhaseProps {
     cards: Card[];
     deckRemaining: number;
-    round: number;
-    totalRounds: number;
+    // round: number;
+    // totalRounds: number;
 }
 
 const SUIT_SYMBOL: Record<string, string> = {
@@ -42,8 +42,6 @@ function CardDisplay({ card }: { card: Card }) {
 export function PlayingPhase({
     cards,
     deckRemaining,
-    round,
-    totalRounds,
 }: PlayingPhaseProps) {
     const { timer, submitBell, gameState } = useGameContext();
     const { currentRoom } = useRoomContext();
@@ -59,9 +57,9 @@ export function PlayingPhase({
         <div className="h-full flex flex-col items-center justify-center gap-4 p-4">
             {/* Round info */}
             <div className="flex items-center gap-3">
-                <span className="badge-moco badge-moco-ghost text-[0.6rem]">
+                {/* <span className="badge-moco badge-moco-ghost text-[0.6rem]">
                     Ronde {round}/{totalRounds}
-                </span>
+                </span> */}
                 <span className="text-game-muted text-xs font-mono">
                     {deckRemaining} kartu tersisa
                 </span>

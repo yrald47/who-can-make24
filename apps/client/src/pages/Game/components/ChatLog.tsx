@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffectEvent, useEffect, useRef } from "react";
 import { useGameContext } from "../../../context/useGameContext";
 import { useSocket } from "../../../hooks/useSocket";
 import { socket } from "../../../lib/socket";
@@ -25,14 +25,23 @@ export function ChatLog({ alwaysOpen = false }: ChatLogProps) {
         chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [chatMessages]);
 
-    useEffect(() => {
+    const openChat = useEffectEvent(() => {
         if (alwaysOpen) return;
         setChatOpen(true);
         clearUnreadChat();
-        return () => {
-            setChatOpen(false);
-        };
-    }, []);
+        return () => setChatOpen(false);
+    });
+
+    // useEffect(() => {
+    //     if (alwaysOpen) return;
+    //     setChatOpen(true);
+    //     clearUnreadChat();
+    //     return () => {
+    //         setChatOpen(false);
+    //     };
+    // }, []);
+
+    useEffect(() => openChat(), []);
 
     function sendChat() {
         if (!input.trim() || chatDisabled) return;

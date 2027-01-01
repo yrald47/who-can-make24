@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
     authenticate,
     logout,
@@ -41,16 +41,16 @@ export default function GoogleSignIn({
     const ref = useRef<HTMLDivElement>(null);
     const [signedIn, setSignedIn] = useState(() => !!savedToken());
 
-    const handle = (res: AuthResult) => {
+    const handle = useEffectEvent((res: AuthResult) => {
         setSignedIn(res.ok);
         // samakan dengan validatePlayerName di server
         if (res.ok)
             onName(res.name.replace(/[^\p{L}\p{N}\s_-]/gu, "").slice(0, 20));
-    };
+    });
 
     useEffect(() => {
         const token = savedToken();
-        if (token) authenticate(token, handle);
+        if (token) authenticate(token, (res) => handle(res));
     }, []);
 
     useEffect(() => {
@@ -67,7 +67,7 @@ export default function GoogleSignIn({
             if (!ref.current) return;
             window.google!.accounts.id.initialize({
                 client_id: CLIENT_ID,
-                callback: (r) => authenticate(r.credential, handle),
+                callback: (r) => authenticate(r.credential, (res) => handle(res)),
             });
             window.google!.accounts.id.renderButton(ref.current, {
                 theme: "filled_black",

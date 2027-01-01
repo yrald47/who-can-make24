@@ -1,18 +1,18 @@
-import { useState } from "react";
+// import { useState } from "react";
 import { useGameContext } from "../../../context/useGameContext";
 import { PlayingPhase } from "./phases/PlayingPhase";
 import { PointingPhase } from "./phases/PointingPhase";
 import { ProofPhase } from "./phases/ProofPhase";
 import { ResultPhase } from "./phases/ResultPhase";
-import { RulesModal } from "./RulesModal";
+// import { RulesModal } from "./RulesModal";
 
-interface PlayboardProps {
-    onShowRules: () => void;
-}
+// interface PlayboardProps {
+//     onShowRules: () => void;
+// }
 
-export function Playboard({ onShowRules }: PlayboardProps) {
+export function Playboard() {
     const { gameState, phase } = useGameContext();
-    const [showRules, setShowRules] = useState(false);
+    // const [showRules, setShowRules] = useState(false);
 
     if (!gameState || !phase) {
         return (
@@ -25,20 +25,20 @@ export function Playboard({ onShowRules }: PlayboardProps) {
     }
 
     return (
-        <div className="h-full card-moco card-moco-cyan relative overflow-hidden">
-            <button
+        <div className="h-full card-moco card-moco-cyan relative overflow-hidden pt-9">
+            {/* <button
                 onClick={onShowRules}
                 className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-game-surface2 border border-game-border hover:border-game-cyan/50 text-game-muted hover:text-game-cyan text-sm font-bold flex items-center justify-center transition-all"
                 title="How to play"
             >
                 ?
-            </button>
+            </button> */}
             {phase === "playing" && (
                 <PlayingPhase
                     cards={gameState.currentCards}
                     deckRemaining={gameState.deck.length}
-                    round={gameState.round}
-                    totalRounds={gameState.totalRounds}
+                    // round={gameState.round}
+                    // totalRounds={gameState.totalRounds}
                 />
             )}
             {phase === "pointing" && <PointingPhase />}
@@ -51,7 +51,7 @@ export function Playboard({ onShowRules }: PlayboardProps) {
                     </p>
                 </div>
             )}
-            {showRules && <RulesModal onClose={() => setShowRules(false)} />}
+            {/* {showRules && <RulesModal onClose={() => setShowRules(false)} />} */}
         </div>
     );
 }
