@@ -105,27 +105,20 @@ export default function GoogleSignIn({
                 <span className="text-game-muted text-sm">
                     Signed in with Google ✓
                 </span>
-                <button
-                    type="button"
-                    onClick={() => setShowProfile(true)}
-                    className="btn-moco btn-moco-ghost text-[0.6rem] py-1 px-3"
-                >
-                    <span>Profile</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={() => {
-                        logout();
-                        setSignedIn(false);
-                    }}
-                    className="btn-moco btn-moco-ghost text-[0.6rem] py-1 px-3"
-                >
+                <div className="flex gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setShowProfile(true)}
+                        className="btn-moco btn-moco-ghost text-[0.6rem] py-1 px-3"
+                    >
+                        <span>Profile</span>
+                    </button>
                     {showProfile && (
                         <dialog
                             ref={(el) => el?.showModal()}
                             onClose={() => setShowProfile(false)}
                             aria-label="Your profile"
-                            className="m-auto w-[calc(100%-2rem)] max-w-sm max-h-[80dvh] overflow-y-auto p-4 rounded-[4px] bg-game-bg text-game-text border border-game-border backdrop:bg-black/70"
+                            className="m-auto w-[calc(100%-2rem)] max-w-sm max-h-[80dvh] overflow-y-auto p-4 rounded-[4px] bg-game-bg text-game-text border-y border-[#3d5a7a] shadow-[0_-2px_10px_rgba(56,189,248,0.35),0_2px_10px_rgba(56,189,248,0.35)] backdrop:bg-black/70"
                         >
                             <ProfilePanel />
                             <form method="dialog" className="mt-2">
@@ -135,8 +128,17 @@ export default function GoogleSignIn({
                             </form>
                         </dialog>
                     )}
-                    <span>Log out</span>
-                </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            logout();
+                            setSignedIn(false);
+                        }}
+                        className="btn-moco btn-moco-ghost text-[0.6rem] py-1 px-3"
+                    >
+                        <span>Log out</span>
+                    </button>
+                </div>
             </div>
         );
     return <div key="google" ref={ref} className="flex justify-center" />;
