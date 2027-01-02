@@ -63,14 +63,6 @@ export function Landing() {
     });
 
     const createCardRef = useRef<HTMLDivElement>(null);
-    // const [triedCreate, setTriedCreate] = useState(false);
-    // const createError = !triedCreate
-    //     ? ""
-    //     : !name.trim()
-    //       ? "Close this and enter your name first"
-    //       : !newRoomName.trim()
-    //         ? "Room name is required"
-    //         : "";
 
     useEffect(() => {
         if (!pvpMsg) return;
@@ -714,14 +706,6 @@ export function Landing() {
                                     </span>
                                 </label>
                             </div>
-                            {/* {createError && (
-                                <p
-                                    role="alert"
-                                    className="text-game-coral text-xs"
-                                >
-                                    {createError}
-                                </p>
-                            )} */}
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => setShowCreate(false)}
