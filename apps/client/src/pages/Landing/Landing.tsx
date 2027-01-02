@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { VALID_AVATARS, avatarSrc } from "@who-can-make24/shared";
 import type { Room } from "@who-can-make24/shared";
 import { useRoomContext } from "../../context/useRoomContext";
@@ -7,6 +7,7 @@ import { Footer } from "../../components/Footer/Footer";
 import { RoomCard } from "../../components/RoomCard/RoomCard";
 import { TrainingPanel } from "./TrainingPanel";
 import GoogleSignIn from "../../components/GoogleSignIn";
+import { toast } from "sonner";
 
 const MODES: { value: Room["mode"]; label: string; disabled?: boolean }[] = [
     { value: "casual", label: "Casual" },
@@ -61,6 +62,16 @@ export function Landing() {
         return msg;
     });
 
+    const createCardRef = useRef<HTMLDivElement>(null);
+    // const [triedCreate, setTriedCreate] = useState(false);
+    // const createError = !triedCreate
+    //     ? ""
+    //     : !name.trim()
+    //       ? "Close this and enter your name first"
+    //       : !newRoomName.trim()
+    //         ? "Room name is required"
+    //         : "";
+
     useEffect(() => {
         if (!pvpMsg) return;
         const t = setTimeout(() => setPvpMsg(null), 4000);
@@ -95,7 +106,26 @@ export function Landing() {
     }
 
     function handleCreateRoom() {
-        if (!newRoomName.trim() || !name.trim()) return;
+        // if (!newRoomName.trim() || !name.trim()) return;
+        if (!newRoomName.trim() || !name.trim()) {
+            // setTriedCreate(true);
+            toast.error(
+                !name.trim()
+                    ? "Close this and enter your name first"
+                    : "Room name is required",
+                {
+                    id: "create-room",
+                },
+            );
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                createCardRef.current?.animate(
+                    { translate: ["0", "-8px", "8px", "-6px", "6px", "0"] },
+                    { duration: 350 },
+                );
+            }
+            return;
+        }
+        // setTriedCreate(false);
         createRoom(
             newRoomName,
             newRoomMode,
@@ -599,7 +629,10 @@ export function Landing() {
             {/* ── CREATE ROOM MODAL ── */}
             {showCreate && (
                 <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                    <div className="card-moco card-moco-amber corner-accent-moco corner-accent-moco-amber relative w-full max-w-sm">
+                    <div
+                        ref={createCardRef}
+                        className="card-moco card-moco-amber corner-accent-moco corner-accent-moco-amber relative w-full max-w-sm"
+                    >
                         <div className="top-bar-moco top-bar-moco-amber">
                             <span>Create Room</span>
                             <button
@@ -681,6 +714,14 @@ export function Landing() {
                                     </span>
                                 </label>
                             </div>
+                            {/* {createError && (
+                                <p
+                                    role="alert"
+                                    className="text-game-coral text-xs"
+                                >
+                                    {createError}
+                                </p>
+                            )} */}
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => setShowCreate(false)}
