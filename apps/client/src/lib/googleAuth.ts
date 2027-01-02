@@ -1,16 +1,24 @@
 import { socket } from "./socket";
 
 const KEY = "wcm24_google_token";
-export type AuthResult = { ok: true; name: string } | { ok: false };
+export type AuthResult =
+    | { ok: true; name: string; token: string }
+    | { ok: false };
 
 export const savedToken = () => sessionStorage.getItem(KEY);
 
+// export function authenticate(
+//     token: string,
+//     onResult?: (r: AuthResult) => void,
+// ) {
+//     socket.emit("auth:google", { token }, (res: AuthResult) => {
+//         if (res.ok) sessionStorage.setItem(KEY, token);
 export function authenticate(
-    token: string,
+    credential: { token: string } | { code: string },
     onResult?: (r: AuthResult) => void,
 ) {
-    socket.emit("auth:google", { token }, (res: AuthResult) => {
-        if (res.ok) sessionStorage.setItem(KEY, token);
+    socket.emit("auth:google", credential, (res: AuthResult) => {
+        if (res.ok) sessionStorage.setItem(KEY, res.token);
         else {
             sessionStorage.removeItem(KEY);
             window.dispatchEvent(new Event("wcm24:signed-out"));
@@ -23,7 +31,7 @@ export function authenticate(
 // server lupa identitas tiap koneksi baru
 socket.io.on("reconnect", () => {
     const token = savedToken();
-    if (token) authenticate(token);
+    if (token) authenticate({token});
 });
 
 export function logout() {

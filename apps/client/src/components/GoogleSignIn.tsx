@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import {
     authenticate,
     logout,
@@ -15,20 +15,28 @@ declare global {
     interface Window {
         google?: {
             accounts: {
-                id: {
-                    initialize(o: {
+                // id: {
+                //     initialize(o: {
+                //         client_id: string;
+                //         callback: (r: { credential: string }) => void;
+                //     }): void;
+                //     renderButton(
+                //         el: HTMLElement,
+                //         o: {
+                //             theme?: string;
+                //             size?: string;
+                //             width?: number;
+                //             shape?: string;
+                //         },
+                //     ): void;
+                // };
+                oauth2: {
+                    initCodeClient(o: {
                         client_id: string;
-                        callback: (r: { credential: string }) => void;
-                    }): void;
-                    renderButton(
-                        el: HTMLElement,
-                        o: {
-                            theme?: string;
-                            size?: string;
-                            width?: number;
-                            shape?: string;
-                        },
-                    ): void;
+                        scope: string;
+                        ux_mode: "popup";
+                        callback: (r: { code?: string }) => void;
+                    }): { requestCode(): void };
                 };
             };
         };
@@ -40,16 +48,24 @@ export default function GoogleSignIn({
 }: {
     onName: (name: string) => void;
 }) {
-    const ref = useRef<HTMLDivElement>(null);
+    // const ref = useRef<HTMLDivElement>(null);
+    const [ready, setReady] = useState(() => !!window.google);
     const [signedIn, setSignedIn] = useState(() => !!savedToken());
 
-    const handle = useEffectEvent((res: AuthResult) => {
+    const apply = (res: AuthResult) => {
         setSignedIn(res.ok);
         // samakan dengan validatePlayerName di server
         if (res.ok)
             onName(res.name.replace(/[^\p{L}\p{N}\s_-]/gu, "").slice(0, 20));
-    });
+    };
     const [showProfile, setShowProfile] = useState(false);
+    const resume = useEffectEvent(() => {
+        const token = savedToken();
+        if (token) authenticate({ token }, apply);
+    });
+    useEffect(() => {
+        resume();
+    }, []);
     useEffect(() => {
         const onSignedOut = () => {
             setSignedIn(false);
@@ -60,13 +76,41 @@ export default function GoogleSignIn({
             window.removeEventListener("wcm24:signed-out", onSignedOut);
     }, []);
 
-    useEffect(() => {
-        const token = savedToken();
-        if (token) authenticate(token, (res) => handle(res));
-    }, []);
+    // useEffect(() => {
+    //     const token = savedToken();
+    //     if (token) authenticate(token, (res) => handle(res));
+    // }, []);
+
+    // useEffect(() => {
+    //     if (signedIn || !CLIENT_ID) return;
+    //     const script =
+    //         document.querySelector<HTMLScriptElement>(`script[src="${SRC}"]`) ??
+    //         document.head.appendChild(
+    //             Object.assign(document.createElement("script"), {
+    //                 src: SRC,
+    //                 async: true,
+    //             }),
+    //         );
+    //     const render = () => {
+    //         if (!ref.current) return;
+    //         window.google!.accounts.id.initialize({
+    //             client_id: CLIENT_ID,
+    //             callback: (r) =>
+    //                 authenticate(r.credential, (res) => handle(res)),
+    //         });
+    //         window.google!.accounts.id.renderButton(ref.current, {
+    //             theme: "filled_black",
+    //             size: "medium",
+    //             shape: "rectangular",
+    //         });
+    //     };
+    //     if (window.google) render();
+    //     else script.addEventListener("load", render);
+    //     return () => script.removeEventListener("load", render);
+    // }, [signedIn]);
 
     useEffect(() => {
-        if (signedIn || !CLIENT_ID) return;
+        if (window.google) return;
         const script =
             document.querySelector<HTMLScriptElement>(`script[src="${SRC}"]`) ??
             document.head.appendChild(
@@ -75,23 +119,20 @@ export default function GoogleSignIn({
                     async: true,
                 }),
             );
-        const render = () => {
-            if (!ref.current) return;
-            window.google!.accounts.id.initialize({
+        const onLoad = () => setReady(true);
+        script.addEventListener("load", onLoad);
+        return () => script.removeEventListener("load", onLoad);
+    }, []);
+
+    const signIn = () =>
+        window
+            .google!.accounts.oauth2.initCodeClient({
                 client_id: CLIENT_ID,
-                callback: (r) =>
-                    authenticate(r.credential, (res) => handle(res)),
-            });
-            window.google!.accounts.id.renderButton(ref.current, {
-                theme: "filled_black",
-                size: "medium",
-                shape: "rectangular",
-            });
-        };
-        if (window.google) render();
-        else script.addEventListener("load", render);
-        return () => script.removeEventListener("load", render);
-    }, [signedIn]);
+                scope: "openid profile",
+                ux_mode: "popup",
+                callback: ({ code }) => code && authenticate({ code }, apply),
+            })
+            .requestCode();
 
     // if (signedIn) return <p className="text-game-muted text-sm text-center">Signed in with Google ✓</p>;
     // return <div ref={ref} className="flex justify-center" />;
@@ -147,5 +188,26 @@ export default function GoogleSignIn({
                 </div>
             </div>
         );
-    return <div key="google" ref={ref} className="flex justify-center" />;
+    // return <div key="google" ref={ref} className="flex justify-center" />;
+    return (
+        <button
+            key="google"
+            type="button"
+            onClick={signIn}
+            disabled={!ready || !CLIENT_ID}
+            className="btn-moco btn-moco-amber w-full py-1.5 disabled:opacity-40"
+        >
+            {/* <img src="/google-g.svg" alt="" className="w-4 h-4" />
+            Sign in with Google */}
+
+            <span className="flex items-center justify-center gap-2">
+                <img
+                    src="/google-g.svg"
+                    alt=""
+                    className="w-5 h-5 p-0.5"
+                />
+                Sign in with Google
+            </span>
+        </button>
+    );
 }

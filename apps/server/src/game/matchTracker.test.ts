@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import * as t from "./matchTracker";
+import * as t from "./mathTracker"
 
 test("akumulasi, reconnect, kabur, dan peringkat seri", () => {
     t.startMatch("R", "casual", [
